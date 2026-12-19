@@ -1,0 +1,15 @@
+{
+  "name": "bcm-monorepo",
+  "private": true,
+  "description": "BCMApp monorepo: mobile app (app/), backend API (services/), and future web backoffice (uis/).",
+  "scripts": {
+    "app:start": "npm --prefix app run start",
+    "app:android": "npm --prefix app run android",
+    "app:ios": "npm --prefix app run ios",
+    "app:web": "npm --prefix app run web",
+    "app:test": "npm --prefix app test",
+    "services:compile": "cd services && ./mvnw compile",
+    "services:test": "cd services && ./mvnw test",
+    "services:verify": "cd services && ./mvnw verify"
+  }
+}

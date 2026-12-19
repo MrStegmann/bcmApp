@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Expo / Mobile
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+app/screenshots/
+
+# Java / Maven / Gradle
+target/
+build/
+.gradle/
+*.class
+*.jar
+*.war
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+*.secret.yml
+*.secret.yaml
+secrets/
+
+# Logs & OS
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store
+Thumbs.db
+
+# Editor local state
+.idea/workspace.xml
+*.swp
+*.bak
+*~
