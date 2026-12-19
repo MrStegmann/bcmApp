@@ -60,3 +60,5 @@ jobs:
           cache: maven
           cache-dependency-path: services/pom.xml
       - run: ./mvnw test
+        env:
+          MAVEN_OPTS: -Djava.net.preferIPv4Stack=true -Djava.net.preferIPv6Addresses=false
