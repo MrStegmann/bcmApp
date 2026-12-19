@@ -33,7 +33,7 @@ Copy-Item .env.example .env
 ```
 
 ### Step 3: Start Local PostgreSQL Service
-Start the PostgreSQL container via Docker Compose:
+From the **monorepo root**, start the PostgreSQL container via Docker Compose:
 ```bash
 docker compose up -d
 ```
@@ -113,7 +113,7 @@ Tests Requirement FR-004, FR-005, and Success Criteria SC-003.
 Tests Edge Case requirements and Success Criteria SC-004.
 
 **Command**:
-1. Stop the PostgreSQL container:
+1. Stop the PostgreSQL container (from the monorepo root):
    ```bash
    docker compose stop
    ```

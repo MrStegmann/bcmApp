@@ -33,7 +33,7 @@ When sending an authenticated HTTP request (`GET`, `POST`, `PUT`, `DELETE`) to `
 
 ## Reproduction
 
-1. Start PostgreSQL via Docker Compose (`docker compose up -d`).
+1. Start PostgreSQL via Docker Compose from the monorepo root (`docker compose up -d`).
 2. Start the server without passing an active profile (`./mvnw spring-boot:run` or default profile).
 3. Obtain a valid JWT bearer token via `POST /api/v1/auth/login`.
 4. Send `GET /api/v1/teams` or `POST /api/v1/teams` with `Authorization: Bearer <TOKEN>` and valid payload `{"name":"Cadete A"}`.

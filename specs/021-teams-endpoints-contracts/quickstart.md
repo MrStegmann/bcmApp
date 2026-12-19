@@ -10,13 +10,13 @@ This guide provides runnable scenarios to validate the team CRUD endpoints end-t
 
 ## Prerequisites
 
-1. **PostgreSQL & Redis services running**:
+1. **PostgreSQL & Redis services running** (from the monorepo root):
    ```bash
    docker compose up -d
    ```
-2. **bcmServer Application running**:
+2. **bcmServer Application running** (from `services/`):
    ```bash
-   ./mvnw spring-boot:run
+   cd services && ./mvnw spring-boot:run
    ```
    (Server listens on default port `8080`)
 

@@ -20,14 +20,16 @@ This runbook contains procedures for provisioning, maintaining, diagnosing, and 
 
 ### 2.1 Local Docker Setup
 
-1. **Start PostgreSQL 16 container**:
+1. **Start PostgreSQL 16 container** (from the **monorepo root**, where `docker-compose.yml` lives):
    ```bash
    docker compose up -d
+   # Or with services/.env overrides:
+   docker compose --env-file services/.env up -d
    ```
 2. **Verify container health**:
    ```bash
    docker compose ps
-   # Container bcmserver-postgres-1 should report 'healthy' or 'running' on port 5432
+   # Container bcm-postgres should report 'healthy' on port 5432
    ```
 3. **Verify `.env` configuration**:
    Ensure `.env` contains:

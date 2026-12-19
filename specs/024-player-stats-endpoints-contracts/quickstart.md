@@ -10,13 +10,13 @@ This guide provides runnable end-to-end scenarios to validate the `player_stats`
 
 ## Prerequisites
 
-1. **Docker Services Running (PostgreSQL & Redis)**:
+1. **Docker Services Running (PostgreSQL & Redis)** (from the monorepo root):
    ```bash
    docker compose up -d
    ```
-2. **bcmServer Running**:
+2. **bcmServer Running** (from `services/`):
    ```bash
-   ./mvnw spring-boot:run
+   cd services && ./mvnw spring-boot:run
    ```
    (Server operates by default on port `8080`)
 3. **CLI Tools**: `curl` and `jq` installed for executing requests and parsing JSON responses.

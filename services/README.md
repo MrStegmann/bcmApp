@@ -168,10 +168,13 @@ Copy-Item .env.example .env
 
 ### 3. Start PostgreSQL Service
 
-Spin up the containerized PostgreSQL database:
+From the **monorepo root**, spin up the containerized PostgreSQL database (`docker-compose.yml` lives at the root of `bcmApp`):
 
 ```bash
+# From the monorepo root
 docker compose up -d
+# or via npm script
+npm run docker:up
 ```
 
 Verify that the database container is healthy:
@@ -179,6 +182,9 @@ Verify that the database container is healthy:
 ```bash
 docker compose ps
 ```
+
+> [!NOTE]
+> If you are inside `services/`, you can also run `docker compose -f ../docker-compose.yml up -d`. To pass custom credentials from `services/.env`, run `docker compose --env-file services/.env up -d` from the root.
 
 ### 4. Run the Application
 
@@ -311,7 +317,6 @@ DB_QUERY_PARAMS=?sslmode=require
 ```text
 bcmServer/
 ├── .mvn/                              # Maven wrapper configuration
-├── docker-compose.yml                 # Local PostgreSQL 16 container definition
 ├── pom.xml                            # Project dependencies and build configuration
 ├── .env.example                       # Environment configuration template
 └── src/

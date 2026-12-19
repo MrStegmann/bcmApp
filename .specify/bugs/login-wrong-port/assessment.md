@@ -31,7 +31,7 @@ When sending a `POST` request to `http://localhost:5432/api/v1/auth/login` via P
 
 ## Reproduction
 
-1. Start the PostgreSQL container (`docker compose up -d postgres`) listening on default port `5432`.
+1. Start the PostgreSQL container from the monorepo root (`docker compose up -d postgres`) listening on default port `5432`.
 2. Send an HTTP `POST` request using Postman or cURL to `http://localhost:5432/api/v1/auth/login`.
 3. Observe that PostgreSQL receives non-protocol plaintext HTTP traffic on port `5432` and immediately drops/terminates the TCP connection, causing Postman to report `Error: socket hang up`.
 

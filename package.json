@@ -10,6 +10,10 @@
     "app:test": "npm --prefix app test",
     "services:compile": "cd services && ./mvnw compile",
     "services:test": "cd services && ./mvnw test",
-    "services:verify": "cd services && ./mvnw verify"
+    "services:verify": "cd services && ./mvnw verify",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:ps": "docker compose ps",
+    "docker:logs": "docker compose logs -f postgres"
   }
 }
