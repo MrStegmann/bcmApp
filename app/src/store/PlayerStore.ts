@@ -2,6 +2,16 @@ import { create } from "zustand";
 import { db, players } from "../db";
 import { Player, NewPlayer } from "../types/database";
 import { eq } from "drizzle-orm";
+import { useAuthStore } from "../features/auth/store/useAuthStore";
+import { cloudSyncService, SyncAuthContext } from "../features/cloud-sync/services/cloudSyncService";
+
+function getSyncAuth(): SyncAuthContext | null {
+  const { status, token, user } = useAuthStore.getState();
+  if (status === "authenticated" && token && user?.id) {
+    return { userId: user.id, token };
+  }
+  return null;
+}
 
 export interface PlayerStoreState {
   playersList: Player[];
@@ -41,7 +51,19 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
   createPlayer: async (playerData: NewPlayer) => {
     set({ isLoading: true, error: null });
     try {
-      const [newPlayer] = await db.insert(players).values(playerData).returning();
+      const auth = getSyncAuth();
+      const newPlayer = auth
+        ? await cloudSyncService.createPlayer(
+            {
+              teamId: playerData.teamId,
+              firstName: playerData.firstName,
+              lastName: playerData.lastName,
+              number: playerData.number,
+              jerseyName: playerData.jerseyName ?? null,
+            },
+            auth,
+          )
+        : (await db.insert(players).values(playerData).returning())[0];
       const updated = [...get().playersList, newPlayer];
       set({ playersList: updated, players: updated, isLoading: false });
       return newPlayer;
@@ -54,7 +76,26 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
   updatePlayer: async (playerId: number, data: Partial<NewPlayer>) => {
     set({ isLoading: true, error: null });
     try {
-      await db.update(players).set(data).where(eq(players.id, playerId));
+      const auth = getSyncAuth();
+      const existing = get().playersList.find((p) => p.id === playerId);
+      if (auth && existing) {
+        await cloudSyncService.updatePlayer(
+          playerId,
+          {
+            teamId: data.teamId ?? existing.teamId,
+            firstName: data.firstName ?? existing.firstName,
+            lastName: data.lastName ?? existing.lastName,
+            number: data.number ?? existing.number,
+            jerseyName:
+              data.jerseyName !== undefined
+                ? data.jerseyName
+                : (existing.jerseyName ?? null),
+          },
+          auth,
+        );
+      } else {
+        await db.update(players).set(data).where(eq(players.id, playerId));
+      }
       const updatedList = get().playersList.map((p) => (p.id === playerId ? { ...p, ...data } : p));
       const currentSelected = get().selectedPlayer;
       set({
@@ -73,7 +114,12 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
   deletePlayer: async (playerId: number) => {
     set({ isLoading: true, error: null });
     try {
-      await db.delete(players).where(eq(players.id, playerId));
+      const auth = getSyncAuth();
+      if (auth) {
+        await cloudSyncService.deletePlayer(playerId, auth);
+      } else {
+        await db.delete(players).where(eq(players.id, playerId));
+      }
       const updatedList = get().playersList.filter((p) => p.id !== playerId);
       set({
         playersList: updatedList,

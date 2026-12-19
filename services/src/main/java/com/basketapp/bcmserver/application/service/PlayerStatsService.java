@@ -12,6 +12,7 @@ import com.basketapp.bcmserver.application.port.out.PlayerStatsRepositoryPort;
 import com.basketapp.bcmserver.domain.exception.GameNotFoundException;
 import com.basketapp.bcmserver.domain.exception.PlayerNotFoundException;
 import com.basketapp.bcmserver.domain.exception.PlayerStatsNotFoundException;
+import com.basketapp.bcmserver.domain.exception.SyncConflictException;
 import com.basketapp.bcmserver.domain.model.PlayerStats;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -101,6 +102,10 @@ public class PlayerStatsService implements CreatePlayerStatsUseCase, GetPlayerSt
     public PlayerStats updatePlayerStats(UpdatePlayerStatsCommand command) {
         PlayerStats stats = playerStatsRepository.findById(command.id())
                 .orElseThrow(() -> new PlayerStatsNotFoundException(command.id()));
+
+        if (command.expectedVersion() != null && !command.expectedVersion().equals(stats.getVersion())) {
+            throw new SyncConflictException("player_stat", stats.getId(), command.expectedVersion(), stats.getVersion());
+        }
 
         if (!gameRepository.existsById(command.gameId())) {
             throw new GameNotFoundException(command.gameId());

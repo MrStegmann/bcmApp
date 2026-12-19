@@ -16,6 +16,8 @@ public class Game {
     private String date;
     private GameStatus status;
     private final Instant createdAt;
+    private Long version;
+    private Instant updatedAt;
 
     // Scores (Home / Own)
     private int resultC1;
@@ -105,6 +107,72 @@ public class Game {
         this.foulsC3Opponent = validateNonNegative(foulsC3Opponent, "foulsC3Opponent");
         this.foulsC4Opponent = validateNonNegative(foulsC4Opponent, "foulsC4Opponent");
         this.foulsExtraOpponent = validateNonNegative(foulsExtraOpponent, "foulsExtraOpponent");
+        this.version = 1L;
+        this.updatedAt = this.createdAt;
+    }
+
+    public Game(
+            Long id,
+            Long teamId,
+            String opponent,
+            String round,
+            String date,
+            GameStatus status,
+            Instant createdAt,
+            int resultC1,
+            int resultC2,
+            int resultC3,
+            int resultC4,
+            int resultExtra,
+            int resultC1Opponent,
+            int resultC2Opponent,
+            int resultC3Opponent,
+            int resultC4Opponent,
+            int resultExtraOpponent,
+            int foulsC1,
+            int foulsC2,
+            int foulsC3,
+            int foulsC4,
+            int foulsExtra,
+            int foulsC1Opponent,
+            int foulsC2Opponent,
+            int foulsC3Opponent,
+            int foulsC4Opponent,
+            int foulsExtraOpponent,
+            Long version,
+            Instant updatedAt
+    ) {
+        this(
+                id,
+                teamId,
+                opponent,
+                round,
+                date,
+                status,
+                createdAt,
+                resultC1,
+                resultC2,
+                resultC3,
+                resultC4,
+                resultExtra,
+                resultC1Opponent,
+                resultC2Opponent,
+                resultC3Opponent,
+                resultC4Opponent,
+                resultExtraOpponent,
+                foulsC1,
+                foulsC2,
+                foulsC3,
+                foulsC4,
+                foulsExtra,
+                foulsC1Opponent,
+                foulsC2Opponent,
+                foulsC3Opponent,
+                foulsC4Opponent,
+                foulsExtraOpponent
+        );
+        this.version = version != null && version > 0 ? version : 1L;
+        this.updatedAt = updatedAt != null ? updatedAt : this.createdAt;
     }
 
     public static Game create(
@@ -229,6 +297,74 @@ public class Game {
         );
     }
 
+    public static Game reconstitute(
+            Long id,
+            Long teamId,
+            String opponent,
+            String round,
+            String date,
+            GameStatus status,
+            Instant createdAt,
+            int resultC1,
+            int resultC2,
+            int resultC3,
+            int resultC4,
+            int resultExtra,
+            int resultC1Opponent,
+            int resultC2Opponent,
+            int resultC3Opponent,
+            int resultC4Opponent,
+            int resultExtraOpponent,
+            int foulsC1,
+            int foulsC2,
+            int foulsC3,
+            int foulsC4,
+            int foulsExtra,
+            int foulsC1Opponent,
+            int foulsC2Opponent,
+            int foulsC3Opponent,
+            int foulsC4Opponent,
+            int foulsExtraOpponent,
+            Long version,
+            Instant updatedAt
+    ) {
+        Objects.requireNonNull(id, "ID cannot be null when reconstituting existing game");
+        if (id <= 0) {
+            throw new IllegalArgumentException("ID must be a positive number when reconstituting existing game");
+        }
+        return new Game(
+                id,
+                teamId,
+                opponent,
+                round,
+                date,
+                status,
+                createdAt,
+                resultC1,
+                resultC2,
+                resultC3,
+                resultC4,
+                resultExtra,
+                resultC1Opponent,
+                resultC2Opponent,
+                resultC3Opponent,
+                resultC4Opponent,
+                resultExtraOpponent,
+                foulsC1,
+                foulsC2,
+                foulsC3,
+                foulsC4,
+                foulsExtra,
+                foulsC1Opponent,
+                foulsC2Opponent,
+                foulsC3Opponent,
+                foulsC4Opponent,
+                foulsExtraOpponent,
+                version,
+                updatedAt
+        );
+    }
+
     public void update(
             Long teamId,
             String opponent,
@@ -285,6 +421,8 @@ public class Game {
         this.foulsC3Opponent = validateNonNegative(foulsC3Opponent, "foulsC3Opponent");
         this.foulsC4Opponent = validateNonNegative(foulsC4Opponent, "foulsC4Opponent");
         this.foulsExtraOpponent = validateNonNegative(foulsExtraOpponent, "foulsExtraOpponent");
+        this.version = (this.version != null ? this.version : 1L) + 1L;
+        this.updatedAt = Instant.now();
     }
 
     private static Long validateTeamId(Long teamId) {
@@ -352,6 +490,14 @@ public class Game {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 
     public int getResultC1() {

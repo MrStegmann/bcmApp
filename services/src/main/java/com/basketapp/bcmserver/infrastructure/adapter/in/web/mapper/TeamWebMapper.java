@@ -19,10 +19,14 @@ public interface TeamWebMapper {
     CreateTeamCommand toCommand(CreateTeamRequest request);
 
     default UpdateTeamCommand toCommand(Long id, UpdateTeamRequest request) {
+        return toCommand(id, request, null);
+    }
+
+    default UpdateTeamCommand toCommand(Long id, UpdateTeamRequest request, Long expectedVersion) {
         if (request == null) {
-            return new UpdateTeamCommand(id, null, null);
+            return new UpdateTeamCommand(id, null, null, expectedVersion);
         }
-        return new UpdateTeamCommand(id, request.name(), request.category());
+        return new UpdateTeamCommand(id, request.name(), request.category(), expectedVersion);
     }
 
     TeamResponse toResponse(Team team);

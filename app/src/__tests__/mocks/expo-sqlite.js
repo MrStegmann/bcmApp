@@ -12,7 +12,10 @@ function getMemDb() {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         category TEXT,
-        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        cloud_id INTEGER,
+        version INTEGER,
+        synced_at TEXT
       );
 
       CREATE TABLE IF NOT EXISTS players (
@@ -22,7 +25,10 @@ function getMemDb() {
         last_name TEXT NOT NULL,
         number TEXT NOT NULL,
         jersey_name TEXT,
-        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        cloud_id INTEGER,
+        version INTEGER,
+        synced_at TEXT
       );
 
       CREATE TABLE IF NOT EXISTS games (
@@ -52,7 +58,10 @@ function getMemDb() {
         fouls_c2_opponent INTEGER DEFAULT 0,
         fouls_c3_opponent INTEGER DEFAULT 0,
         fouls_c4_opponent INTEGER DEFAULT 0,
-        fouls_extra_opponent INTEGER DEFAULT 0
+        fouls_extra_opponent INTEGER DEFAULT 0,
+        cloud_id INTEGER,
+        version INTEGER,
+        synced_at TEXT
       );
 
       CREATE TABLE IF NOT EXISTS player_stats (
@@ -73,7 +82,10 @@ function getMemDb() {
         rec INTEGER DEFAULT 0,
         per INTEGER DEFAULT 0,
         falt INTEGER DEFAULT 0,
-        valuation INTEGER DEFAULT 0
+        valuation INTEGER DEFAULT 0,
+        cloud_id INTEGER,
+        version INTEGER,
+        synced_at TEXT
       );
 
       CREATE TABLE IF NOT EXISTS notifications (
@@ -102,6 +114,26 @@ function getMemDb() {
         version INTEGER NOT NULL DEFAULT 1,
         last_updated TEXT NOT NULL DEFAULT (datetime('now'))
       );
+
+      CREATE TABLE IF NOT EXISTS sync_queue (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        owner_user_id INTEGER NOT NULL,
+        entity_type TEXT NOT NULL,
+        operation TEXT NOT NULL,
+        local_id INTEGER NOT NULL,
+        cloud_id INTEGER,
+        base_version INTEGER,
+        payload_json TEXT,
+        status TEXT NOT NULL DEFAULT 'pending',
+        retry_count INTEGER NOT NULL DEFAULT 0,
+        last_error TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_sync_queue_owner_entity_local
+        ON sync_queue (owner_user_id, entity_type, local_id);
+      CREATE INDEX IF NOT EXISTS idx_sync_queue_owner_status
+        ON sync_queue (owner_user_id, status);
     `);
   }
   return globalMemDb;

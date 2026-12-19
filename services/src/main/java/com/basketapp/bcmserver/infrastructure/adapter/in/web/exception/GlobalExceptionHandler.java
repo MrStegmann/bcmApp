@@ -7,6 +7,7 @@ import com.basketapp.bcmserver.domain.exception.PlayerNotFoundException;
 import com.basketapp.bcmserver.domain.exception.PlayerStatsNotFoundException;
 import com.basketapp.bcmserver.domain.exception.RateLimitExceededException;
 import com.basketapp.bcmserver.domain.exception.SemanticValidationException;
+import com.basketapp.bcmserver.domain.exception.SyncConflictException;
 import com.basketapp.bcmserver.domain.exception.TeamNotFoundException;
 import com.basketapp.bcmserver.domain.exception.UnauthorizedOperationException;
 import com.basketapp.bcmserver.domain.exception.UserAlreadyExistsException;
@@ -135,6 +136,21 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleUserAlreadyExistsException(UserAlreadyExistsException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         problem.setTitle("Resource Conflict");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+    }
+
+    @ExceptionHandler(SyncConflictException.class)
+    public ResponseEntity<ProblemDetail> handleSyncConflictException(SyncConflictException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Sync Version Conflict");
+        problem.setProperty("expectedVersion", ex.getExpectedVersion());
+        problem.setProperty("currentVersion", ex.getCurrentVersion());
+        if (ex.getResourceType() != null) {
+            problem.setProperty("resourceType", ex.getResourceType());
+        }
+        if (ex.getResourceId() != null) {
+            problem.setProperty("resourceId", ex.getResourceId());
+        }
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 

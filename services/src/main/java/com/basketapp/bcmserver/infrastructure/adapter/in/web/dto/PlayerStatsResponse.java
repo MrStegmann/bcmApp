@@ -75,6 +75,38 @@ public record PlayerStatsResponse(
 
         @Schema(description = "Performance Index Rating (PIR) score", example = "24")
         @JsonProperty("valuation")
-        int valuation
-) {}
+        int valuation,
+
+        @Schema(description = "UTC timestamp when the record was last updated", example = "2026-12-19T17:15:00Z")
+        @JsonProperty("updated_at")
+        java.time.Instant updatedAt,
+
+        @Schema(description = "Monotonic optimistic concurrency version", example = "1")
+        @JsonProperty("version")
+        Long version
+) {
+    public PlayerStatsResponse(
+            Long id,
+            Long gameId,
+            Long playerId,
+            int minutes,
+            int seconds,
+            int t1a,
+            int t1i,
+            int t2a,
+            int t2i,
+            int t3a,
+            int t3i,
+            int oreb,
+            int dreb,
+            int asis,
+            int rec,
+            int per,
+            int falt,
+            int valuation
+    ) {
+        this(id, gameId, playerId, minutes, seconds, t1a, t1i, t2a, t2i, t3a, t3i,
+                oreb, dreb, asis, rec, per, falt, valuation, java.time.Instant.now(), 1L);
+    }
+}
 

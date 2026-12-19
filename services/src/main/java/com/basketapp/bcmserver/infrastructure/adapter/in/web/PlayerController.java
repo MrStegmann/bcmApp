@@ -141,14 +141,20 @@ public class PlayerController {
             @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "404", description = "Targeted resource (player or referenced team) was not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "409", description = "Optimistic concurrency version mismatch",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class)))
     })
     public ResponseEntity<PlayerResponse> updatePlayer(
             @Parameter(description = "Unique numeric identifier of the player", example = "1")
             @PathVariable @Positive(message = "Player ID must be a positive number") Long id,
+            @Parameter(description = "Optional expected server version for optimistic concurrency control", example = "1")
+            @RequestParam(required = false) @Positive(message = "expectedVersion must be a positive number") Long expectedVersion,
             @Valid @RequestBody UpdatePlayerRequest request
     ) {
-        UpdatePlayerCommand command = playerWebMapper.toCommand(id, request);
+        UpdatePlayerCommand command = expectedVersion != null
+                ? playerWebMapper.toCommand(id, request, expectedVersion)
+                : playerWebMapper.toCommand(id, request);
         Player updated = updatePlayerUseCase.updatePlayer(command);
         return ResponseEntity.ok(playerWebMapper.toResponse(updated));
     }

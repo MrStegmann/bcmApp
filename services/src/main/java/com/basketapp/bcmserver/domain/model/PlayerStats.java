@@ -1,5 +1,6 @@
 package com.basketapp.bcmserver.domain.model;
 
+import java.time.Instant;
 import java.util.Objects;
 
 /**
@@ -26,6 +27,8 @@ public class PlayerStats {
     private int per;
     private int falt;
     private int valuation;
+    private Long version;
+    private Instant updatedAt;
 
     public PlayerStats(
             Long id,
@@ -65,6 +68,54 @@ public class PlayerStats {
         this.per = validateNonNegative(per, "per");
         this.falt = validateNonNegative(falt, "falt");
         this.valuation = valuation;
+        this.version = 1L;
+        this.updatedAt = Instant.now();
+    }
+
+    public PlayerStats(
+            Long id,
+            Long gameId,
+            Long playerId,
+            int minutes,
+            int seconds,
+            int t1a,
+            int t1i,
+            int t2a,
+            int t2i,
+            int t3a,
+            int t3i,
+            int oreb,
+            int dreb,
+            int asis,
+            int rec,
+            int per,
+            int falt,
+            int valuation,
+            Long version,
+            Instant updatedAt
+    ) {
+        this(
+                id,
+                gameId,
+                playerId,
+                minutes,
+                seconds,
+                t1a,
+                t1i,
+                t2a,
+                t2i,
+                t3a,
+                t3i,
+                oreb,
+                dreb,
+                asis,
+                rec,
+                per,
+                falt,
+                valuation
+        );
+        this.version = version != null && version > 0 ? version : 1L;
+        this.updatedAt = updatedAt != null ? updatedAt : Instant.now();
     }
 
     public static PlayerStats create(
@@ -154,6 +205,56 @@ public class PlayerStats {
         );
     }
 
+    public static PlayerStats reconstitute(
+            Long id,
+            Long gameId,
+            Long playerId,
+            int minutes,
+            int seconds,
+            int t1a,
+            int t1i,
+            int t2a,
+            int t2i,
+            int t3a,
+            int t3i,
+            int oreb,
+            int dreb,
+            int asis,
+            int rec,
+            int per,
+            int falt,
+            int valuation,
+            Long version,
+            Instant updatedAt
+    ) {
+        Objects.requireNonNull(id, "ID cannot be null when reconstituting existing player stats");
+        if (id <= 0) {
+            throw new IllegalArgumentException("ID must be a positive number when reconstituting existing player stats");
+        }
+        return new PlayerStats(
+                id,
+                gameId,
+                playerId,
+                minutes,
+                seconds,
+                t1a,
+                t1i,
+                t2a,
+                t2i,
+                t3a,
+                t3i,
+                oreb,
+                dreb,
+                asis,
+                rec,
+                per,
+                falt,
+                valuation,
+                version,
+                updatedAt
+        );
+    }
+
     public void update(
             Long gameId,
             Long playerId,
@@ -190,6 +291,8 @@ public class PlayerStats {
         this.per = validateNonNegative(per, "per");
         this.falt = validateNonNegative(falt, "falt");
         this.valuation = valuation;
+        this.version = (this.version != null ? this.version : 1L) + 1L;
+        this.updatedAt = Instant.now();
     }
 
     private static Long validatePositiveId(Long id, String fieldName) {
@@ -292,6 +395,14 @@ public class PlayerStats {
 
     public int getValuation() {
         return valuation;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 
     @Override

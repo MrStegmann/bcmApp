@@ -20,12 +20,17 @@ public interface GameWebMapper {
     CreateGameCommand toCommand(CreateGameRequest request);
 
     default UpdateGameCommand toCommand(Long id, UpdateGameRequest request) {
+        return toCommand(id, request, null);
+    }
+
+    default UpdateGameCommand toCommand(Long id, UpdateGameRequest request, Long expectedVersion) {
         if (request == null) {
             return new UpdateGameCommand(id, null, null, null, null, null,
                     null, null, null, null, null,
                     null, null, null, null, null,
                     null, null, null, null, null,
-                    null, null, null, null, null);
+                    null, null, null, null, null,
+                    expectedVersion);
         }
         return new UpdateGameCommand(
                 id,
@@ -53,7 +58,8 @@ public interface GameWebMapper {
                 request.foulsC2Opponent(),
                 request.foulsC3Opponent(),
                 request.foulsC4Opponent(),
-                request.foulsExtraOpponent()
+                request.foulsExtraOpponent(),
+                expectedVersion
         );
     }
 

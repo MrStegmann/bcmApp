@@ -4,6 +4,7 @@ import com.basketapp.bcmserver.application.port.in.CreateTeamCommand;
 import com.basketapp.bcmserver.application.port.in.UpdateTeamCommand;
 import com.basketapp.bcmserver.application.port.out.TeamRepositoryPort;
 import com.basketapp.bcmserver.application.service.TeamService;
+import com.basketapp.bcmserver.domain.exception.SyncConflictException;
 import com.basketapp.bcmserver.domain.exception.TeamNotFoundException;
 import com.basketapp.bcmserver.domain.model.Team;
 import org.junit.jupiter.api.BeforeEach;
@@ -201,5 +202,36 @@ class TeamServiceTest {
 
         assertThrows(TeamNotFoundException.class, () -> teamService.deleteTeam(999L));
         verify(teamRepository, never()).deleteById(any());
+    }
+
+    @Test
+    @DisplayName("Should increment version when expectedVersion matches current version")
+    void shouldIncrementVersionWhenExpectedVersionMatches() {
+        Instant now = Instant.now();
+        Team existing = Team.reconstitute(1L, "Lakers", "Senior", now, 2L, now);
+        UpdateTeamCommand command = new UpdateTeamCommand(1L, "Lakers B", "Senior", 2L);
+
+        when(teamRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(teamRepository.save(any(Team.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Team updated = teamService.updateTeam(command);
+
+        assertEquals(3L, updated.getVersion());
+        assertEquals("Lakers B", updated.getName());
+    }
+
+    @Test
+    @DisplayName("Should throw SyncConflictException when expectedVersion mismatches current version")
+    void shouldThrowSyncConflictWhenExpectedVersionMismatches() {
+        Instant now = Instant.now();
+        Team existing = Team.reconstitute(1L, "Lakers", "Senior", now, 3L, now);
+        UpdateTeamCommand command = new UpdateTeamCommand(1L, "Lakers B", "Senior", 1L);
+
+        when(teamRepository.findById(1L)).thenReturn(Optional.of(existing));
+
+        SyncConflictException ex = assertThrows(SyncConflictException.class, () -> teamService.updateTeam(command));
+        assertEquals(1L, ex.getExpectedVersion());
+        assertEquals(3L, ex.getCurrentVersion());
+        verify(teamRepository, never()).save(any());
     }
 }

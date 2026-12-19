@@ -20,7 +20,9 @@ public interface TeamPersistenceMapper {
                 entity.getId(),
                 entity.getName(),
                 entity.getCategory(),
-                entity.getCreatedAt()
+                entity.getCreatedAt(),
+                entity.getVersion(),
+                entity.getUpdatedAt()
         );
     }
 }

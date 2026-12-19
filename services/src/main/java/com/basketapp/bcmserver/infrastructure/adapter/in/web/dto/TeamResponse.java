@@ -19,6 +19,16 @@ public record TeamResponse(
         String category,
 
         @Schema(description = "Timestamp when the team was created in UTC", example = "2026-10-30T10:00:00Z")
-        Instant createdAt
-) {}
+        Instant createdAt,
+
+        @Schema(description = "Timestamp when the team was last updated in UTC", example = "2026-12-19T17:00:00Z")
+        Instant updatedAt,
+
+        @Schema(description = "Monotonic optimistic concurrency version", example = "1")
+        Long version
+) {
+    public TeamResponse(Long id, String name, String category, Instant createdAt) {
+        this(id, name, category, createdAt, createdAt, 1L);
+    }
+}
 

@@ -9,6 +9,9 @@ export const teams = sqliteTable("teams", {
   createdAt: text("created_at")
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
+  cloudId: integer("cloud_id"),
+  version: integer("version"),
+  syncedAt: text("synced_at"),
 });
 
 export const teamsRelations = relations(teams, ({ many }) => ({
@@ -29,6 +32,9 @@ export const players = sqliteTable("players", {
   createdAt: text("created_at")
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
+  cloudId: integer("cloud_id"),
+  version: integer("version"),
+  syncedAt: text("synced_at"),
 });
 
 export const playersRelations = relations(players, ({ one, many }) => ({
@@ -72,6 +78,9 @@ export const games = sqliteTable("games", {
   foulsC3Opponent: integer("fouls_c3_opponent").default(0),
   foulsC4Opponent: integer("fouls_c4_opponent").default(0),
   foulsExtraOpponent: integer("fouls_extra_opponent").default(0),
+  cloudId: integer("cloud_id"),
+  version: integer("version"),
+  syncedAt: text("synced_at"),
 });
 
 export const gamesRelations = relations(games, ({ one, many }) => ({
@@ -106,6 +115,9 @@ export const playerStats = sqliteTable("player_stats", {
   per: integer("per").default(0),
   falt: integer("falt").default(0),
   valuation: integer("valuation").default(0),
+  cloudId: integer("cloud_id"),
+  version: integer("version"),
+  syncedAt: text("synced_at"),
 });
 
 export const playerStatsRelations = relations(playerStats, ({ one }) => ({
@@ -129,3 +141,6 @@ export * from "../features/play-match/db/schema";
 
 // 7. AUTH SESSIONS SCHEMA
 export * from "../features/auth/db/schema";
+
+// 8. CLOUD SYNC OUTBOX SCHEMA
+export * from "../features/cloud-sync/db/schema";

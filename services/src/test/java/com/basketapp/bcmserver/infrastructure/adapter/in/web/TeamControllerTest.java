@@ -7,6 +7,7 @@ import com.basketapp.bcmserver.application.port.in.GetTeamUseCase;
 import com.basketapp.bcmserver.application.port.in.UpdateTeamCommand;
 import com.basketapp.bcmserver.application.port.in.UpdateTeamUseCase;
 import com.basketapp.bcmserver.application.port.out.TokenProviderPort;
+import com.basketapp.bcmserver.domain.exception.SyncConflictException;
 import com.basketapp.bcmserver.domain.exception.TeamNotFoundException;
 import com.basketapp.bcmserver.domain.model.Team;
 import com.basketapp.bcmserver.infrastructure.adapter.in.web.dto.CreateTeamRequest;
@@ -399,5 +400,27 @@ class TeamControllerTest {
         mockMvc.perform(delete("/api/v1/teams/1"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401));
+    }
+
+    @Test
+    @DisplayName("Should return 409 Conflict ProblemDetail when expectedVersion mismatches")
+    void shouldReturn409ConflictOnVersionMismatch() throws Exception {
+        UpdateTeamRequest request = new UpdateTeamRequest("Cadete A", "U16");
+        UpdateTeamCommand command = new UpdateTeamCommand(1L, "Cadete A", "U16", 1L);
+
+        when(teamWebMapper.toCommand(1L, request, 1L)).thenReturn(command);
+        when(updateTeamUseCase.updateTeam(command))
+                .thenThrow(new SyncConflictException("team", 1L, 1L, 3L));
+
+        mockMvc.perform(put("/api/v1/teams/1")
+                        .param("expectedVersion", "1")
+                        .with(authentication(mockAuth()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Sync Version Conflict"))
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.expectedVersion").value(1))
+                .andExpect(jsonPath("$.currentVersion").value(3));
     }
 }

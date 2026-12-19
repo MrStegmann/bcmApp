@@ -25,7 +25,9 @@ public interface PlayerPersistenceMapper {
                 entity.getLastName(),
                 entity.getNumber(),
                 entity.getJerseyName(),
-                entity.getCreatedAt()
+                entity.getCreatedAt(),
+                entity.getVersion(),
+                entity.getUpdatedAt()
         );
     }
 

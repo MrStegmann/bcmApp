@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
@@ -131,14 +132,20 @@ public class TeamController {
             @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "404", description = "Team not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "409", description = "Optimistic concurrency version mismatch",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class)))
     })
     public ResponseEntity<TeamResponse> updateTeam(
             @Parameter(description = "Unique numeric identifier of the team", example = "1")
             @PathVariable @Positive(message = "Team ID must be a positive number") Long id,
+            @Parameter(description = "Optional expected server version for optimistic concurrency control", example = "1")
+            @RequestParam(required = false) @Positive(message = "expectedVersion must be a positive number") Long expectedVersion,
             @Valid @RequestBody UpdateTeamRequest request
     ) {
-        UpdateTeamCommand command = teamWebMapper.toCommand(id, request);
+        UpdateTeamCommand command = expectedVersion != null
+                ? teamWebMapper.toCommand(id, request, expectedVersion)
+                : teamWebMapper.toCommand(id, request);
         Team updated = updateTeamUseCase.updateTeam(command);
         return ResponseEntity.ok(teamWebMapper.toResponse(updated));
     }

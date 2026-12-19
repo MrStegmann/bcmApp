@@ -5,8 +5,11 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
+import java.time.Instant;
 import java.util.Objects;
 
 /**
@@ -72,6 +75,12 @@ public class PlayerStatsJpaEntity {
     @Column(name = "valuation", nullable = false)
     private int valuation;
 
+    @Column(name = "version", nullable = false)
+    private Long version = 1L;
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
     public PlayerStatsJpaEntity() {
     }
 
@@ -113,6 +122,24 @@ public class PlayerStatsJpaEntity {
         this.per = per;
         this.falt = falt;
         this.valuation = valuation;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        if (updatedAt == null) {
+            updatedAt = Instant.now();
+        }
+        if (version == null || version <= 0) {
+            version = 1L;
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = Instant.now();
+        if (version == null || version <= 0) {
+            version = 1L;
+        }
     }
 
     public Long getId() {
@@ -257,6 +284,22 @@ public class PlayerStatsJpaEntity {
 
     public void setValuation(int valuation) {
         this.valuation = valuation;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
     }
 
     @Override

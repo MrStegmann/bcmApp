@@ -9,6 +9,7 @@ import com.basketapp.bcmserver.application.port.in.UpdatePlayerUseCase;
 import com.basketapp.bcmserver.application.port.out.PlayerRepositoryPort;
 import com.basketapp.bcmserver.application.port.out.TeamRepositoryPort;
 import com.basketapp.bcmserver.domain.exception.PlayerNotFoundException;
+import com.basketapp.bcmserver.domain.exception.SyncConflictException;
 import com.basketapp.bcmserver.domain.exception.TeamNotFoundException;
 import com.basketapp.bcmserver.domain.model.Player;
 import org.springframework.stereotype.Service;
@@ -69,6 +70,9 @@ public class PlayerService implements CreatePlayerUseCase, GetPlayerUseCase, Upd
     public Player updatePlayer(UpdatePlayerCommand command) {
         Player player = playerRepository.findById(command.id())
                 .orElseThrow(() -> new PlayerNotFoundException(command.id()));
+        if (command.expectedVersion() != null && !command.expectedVersion().equals(player.getVersion())) {
+            throw new SyncConflictException("player", player.getId(), command.expectedVersion(), player.getVersion());
+        }
         if (!teamRepository.existsById(command.teamId())) {
             throw new TeamNotFoundException(command.teamId());
         }

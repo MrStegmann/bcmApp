@@ -143,14 +143,20 @@ public class PlayerStatsController {
             @ApiResponse(responseCode = "401", description = "Missing, invalid, or expired JWT bearer token",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "404", description = "Player statistics record, referenced game, or player not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "409", description = "Optimistic concurrency version mismatch",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class)))
     })
     public ResponseEntity<PlayerStatsResponse> updatePlayerStats(
             @Parameter(description = "Unique identifier of the player statistics record to update", example = "1")
             @PathVariable @Positive(message = "Player stats ID must be a positive number") Long id,
+            @Parameter(description = "Optional expected server version for optimistic concurrency control", example = "1")
+            @RequestParam(required = false) @Positive(message = "expectedVersion must be a positive number") Long expectedVersion,
             @Valid @RequestBody UpdatePlayerStatsRequest request
     ) {
-        UpdatePlayerStatsCommand command = playerStatsWebMapper.toCommand(id, request);
+        UpdatePlayerStatsCommand command = expectedVersion != null
+                ? playerStatsWebMapper.toCommand(id, request, expectedVersion)
+                : playerStatsWebMapper.toCommand(id, request);
         PlayerStats updated = updatePlayerStatsUseCase.updatePlayerStats(command);
         return ResponseEntity.ok(playerStatsWebMapper.toResponse(updated));
     }

@@ -156,6 +156,43 @@ export function initDatabase(): void {
   try {
     sqliteDb.execSync("ALTER TABLE player_stats ADD COLUMN seconds INTEGER DEFAULT 0;");
   } catch {}
+
+  // Cloud sync outbox table and indexes
+  sqliteDb.execSync(`
+    CREATE TABLE IF NOT EXISTS sync_queue (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      owner_user_id INTEGER NOT NULL,
+      entity_type TEXT NOT NULL,
+      operation TEXT NOT NULL,
+      local_id INTEGER NOT NULL,
+      cloud_id INTEGER,
+      base_version INTEGER,
+      payload_json TEXT,
+      status TEXT NOT NULL DEFAULT 'pending',
+      retry_count INTEGER NOT NULL DEFAULT 0,
+      last_error TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_sync_queue_owner_entity_local
+      ON sync_queue (owner_user_id, entity_type, local_id);
+    CREATE INDEX IF NOT EXISTS idx_sync_queue_owner_status
+      ON sync_queue (owner_user_id, status);
+  `);
+
+  // Idempotent sync metadata columns on cached domain tables
+  const syncTables = ["teams", "players", "games", "player_stats"];
+  for (const table of syncTables) {
+    try {
+      sqliteDb.execSync(`ALTER TABLE ${table} ADD COLUMN cloud_id INTEGER;`);
+    } catch {}
+    try {
+      sqliteDb.execSync(`ALTER TABLE ${table} ADD COLUMN version INTEGER;`);
+    } catch {}
+    try {
+      sqliteDb.execSync(`ALTER TABLE ${table} ADD COLUMN synced_at TEXT;`);
+    } catch {}
+  }
 }
 
 export * from "./schema";

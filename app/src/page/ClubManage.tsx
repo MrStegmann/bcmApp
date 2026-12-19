@@ -12,6 +12,7 @@ import Alerts from "../components/Alerts";
 import { useClubStore } from "../store/ClubStore";
 import { useMenuStore, BottomMenuItem } from "../store/MenuStore";
 import { useAuthStore } from "../features/auth/store/useAuthStore";
+import { SyncStatusBanner } from "../features/cloud-sync";
 import { TopMenuEnums } from "../types/enums";
 import useDB from "../hooks/useDB";
 import { Team } from "../types/database";
@@ -161,6 +162,8 @@ const ClubManage: React.FC = () => {
       <Alerts />
 
       <Header />
+
+      <SyncStatusBanner />
 
       <View className="flex-1 w-full py-2 bg-surface">
         {club ? (

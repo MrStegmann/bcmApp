@@ -141,6 +141,13 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       await authSessionRepository.clearSession();
     } catch {}
 
+    // Reset transient sync gate state while preserving user-scoped sync_queue rows
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { useSyncStore } = require("../../cloud-sync/store/useSyncStore");
+      useSyncStore.getState().resetTransientState();
+    } catch {}
+
     set({
       status: "unauthenticated",
       token: null,

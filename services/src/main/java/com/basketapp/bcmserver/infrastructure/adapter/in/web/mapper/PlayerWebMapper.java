@@ -19,8 +19,12 @@ public interface PlayerWebMapper {
     CreatePlayerCommand toCommand(CreatePlayerRequest request);
 
     default UpdatePlayerCommand toCommand(Long id, UpdatePlayerRequest request) {
+        return toCommand(id, request, null);
+    }
+
+    default UpdatePlayerCommand toCommand(Long id, UpdatePlayerRequest request, Long expectedVersion) {
         if (request == null) {
-            return new UpdatePlayerCommand(id, null, null, null, null, null);
+            return new UpdatePlayerCommand(id, null, null, null, null, null, expectedVersion);
         }
         return new UpdatePlayerCommand(
                 id,
@@ -28,7 +32,8 @@ public interface PlayerWebMapper {
                 request.firstName(),
                 request.lastName(),
                 request.number(),
-                request.jerseyName()
+                request.jerseyName(),
+                expectedVersion
         );
     }
 

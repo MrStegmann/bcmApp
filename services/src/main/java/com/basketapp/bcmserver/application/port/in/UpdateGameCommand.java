@@ -29,6 +29,66 @@ public record UpdateGameCommand(
         Integer foulsC2Opponent,
         Integer foulsC3Opponent,
         Integer foulsC4Opponent,
-        Integer foulsExtraOpponent
-) {}
+        Integer foulsExtraOpponent,
+        Long expectedVersion
+) {
+    public UpdateGameCommand(
+            Long id,
+            Long teamId,
+            String opponent,
+            String round,
+            String date,
+            String status,
+            Integer resultC1,
+            Integer resultC2,
+            Integer resultC3,
+            Integer resultC4,
+            Integer resultExtra,
+            Integer resultC1Opponent,
+            Integer resultC2Opponent,
+            Integer resultC3Opponent,
+            Integer resultC4Opponent,
+            Integer resultExtraOpponent,
+            Integer foulsC1,
+            Integer foulsC2,
+            Integer foulsC3,
+            Integer foulsC4,
+            Integer foulsExtra,
+            Integer foulsC1Opponent,
+            Integer foulsC2Opponent,
+            Integer foulsC3Opponent,
+            Integer foulsC4Opponent,
+            Integer foulsExtraOpponent
+    ) {
+        this(
+                id,
+                teamId,
+                opponent,
+                round,
+                date,
+                status,
+                resultC1,
+                resultC2,
+                resultC3,
+                resultC4,
+                resultExtra,
+                resultC1Opponent,
+                resultC2Opponent,
+                resultC3Opponent,
+                resultC4Opponent,
+                resultExtraOpponent,
+                foulsC1,
+                foulsC2,
+                foulsC3,
+                foulsC4,
+                foulsExtra,
+                foulsC1Opponent,
+                foulsC2Opponent,
+                foulsC3Opponent,
+                foulsC4Opponent,
+                foulsExtraOpponent,
+                null
+        );
+    }
+}
 

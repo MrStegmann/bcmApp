@@ -49,7 +49,9 @@ public interface GamePersistenceMapper {
                 entity.getFoulsC2Opponent(),
                 entity.getFoulsC3Opponent(),
                 entity.getFoulsC4Opponent(),
-                entity.getFoulsExtraOpponent()
+                entity.getFoulsExtraOpponent(),
+                entity.getVersion(),
+                entity.getUpdatedAt()
         );
     }
 

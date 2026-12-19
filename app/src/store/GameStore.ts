@@ -4,6 +4,46 @@ import { Game, NewGame, PlayerStat, NewPlayerStat } from "../types/database";
 import { MatchStatus, QuarterKey, InGamePlayer } from "../types/match";
 import { parseMatchTimestamp } from "../utils/dateValidation";
 import { eq, desc } from "drizzle-orm";
+import { useAuthStore } from "../features/auth/store/useAuthStore";
+import { cloudSyncService, SyncAuthContext } from "../features/cloud-sync/services/cloudSyncService";
+
+function getSyncAuth(): SyncAuthContext | null {
+  const { status, token, user } = useAuthStore.getState();
+  if (status === "authenticated" && token && user?.id) {
+    return { userId: user.id, token };
+  }
+  return null;
+}
+
+function toGamePayload(game: Partial<NewGame> & { teamId: number; opponent: string; round: string; date: string }) {
+  return {
+    teamId: game.teamId,
+    opponent: game.opponent,
+    round: game.round,
+    date: game.date,
+    status: game.status ?? "pending",
+    resultC1: game.resultC1 ?? 0,
+    resultC2: game.resultC2 ?? 0,
+    resultC3: game.resultC3 ?? 0,
+    resultC4: game.resultC4 ?? 0,
+    resultExtra: game.resultExtra ?? 0,
+    resultC1Opponent: game.resultC1Opponent ?? 0,
+    resultC2Opponent: game.resultC2Opponent ?? 0,
+    resultC3Opponent: game.resultC3Opponent ?? 0,
+    resultC4Opponent: game.resultC4Opponent ?? 0,
+    resultExtraOpponent: game.resultExtraOpponent ?? 0,
+    foulsC1: game.foulsC1 ?? 0,
+    foulsC2: game.foulsC2 ?? 0,
+    foulsC3: game.foulsC3 ?? 0,
+    foulsC4: game.foulsC4 ?? 0,
+    foulsExtra: game.foulsExtra ?? 0,
+    foulsC1Opponent: game.foulsC1Opponent ?? 0,
+    foulsC2Opponent: game.foulsC2Opponent ?? 0,
+    foulsC3Opponent: game.foulsC3Opponent ?? 0,
+    foulsC4Opponent: game.foulsC4Opponent ?? 0,
+    foulsExtraOpponent: game.foulsExtraOpponent ?? 0,
+  };
+}
 
 export function calculatePlayerValuation(stat: any): number {
   if (!stat) return 0;
@@ -140,7 +180,16 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         status: "pending" as MatchStatus,
         ...gameData,
       };
-      const [newGame] = await db.insert(games).values(dataToInsert).returning();
+      const auth = getSyncAuth();
+      const newGame = auth
+        ? await cloudSyncService.createGame(
+            toGamePayload({
+              ...dataToInsert,
+              round: dataToInsert.round ?? "1",
+            }),
+            auth,
+          )
+        : (await db.insert(games).values(dataToInsert).returning())[0];
       const updated = sortGamesByRecency([newGame, ...get().gamesList.filter((g) => g.id !== newGame.id)]);
       set({ gamesList: updated, games: updated, isLoading: false });
       return newGame;
@@ -153,7 +202,44 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   updateGame: async (gameId: number, gameData: Partial<NewGame>) => {
     set({ isLoading: true, error: null });
     try {
-      await db.update(games).set(gameData).where(eq(games.id, gameId));
+      const auth = getSyncAuth();
+      const existing = get().gamesList.find((g) => g.id === gameId);
+      if (auth && existing) {
+        const merged = { ...existing, ...gameData };
+        await cloudSyncService.updateGame(
+          gameId,
+          toGamePayload({
+            teamId: merged.teamId,
+            opponent: merged.opponent,
+            round: merged.round ?? "1",
+            date: merged.date,
+            status: merged.status,
+            resultC1: merged.resultC1 ?? 0,
+            resultC2: merged.resultC2 ?? 0,
+            resultC3: merged.resultC3 ?? 0,
+            resultC4: merged.resultC4 ?? 0,
+            resultExtra: merged.resultExtra ?? 0,
+            resultC1Opponent: merged.resultC1Opponent ?? 0,
+            resultC2Opponent: merged.resultC2Opponent ?? 0,
+            resultC3Opponent: merged.resultC3Opponent ?? 0,
+            resultC4Opponent: merged.resultC4Opponent ?? 0,
+            resultExtraOpponent: merged.resultExtraOpponent ?? 0,
+            foulsC1: merged.foulsC1 ?? 0,
+            foulsC2: merged.foulsC2 ?? 0,
+            foulsC3: merged.foulsC3 ?? 0,
+            foulsC4: merged.foulsC4 ?? 0,
+            foulsExtra: merged.foulsExtra ?? 0,
+            foulsC1Opponent: merged.foulsC1Opponent ?? 0,
+            foulsC2Opponent: merged.foulsC2Opponent ?? 0,
+            foulsC3Opponent: merged.foulsC3Opponent ?? 0,
+            foulsC4Opponent: merged.foulsC4Opponent ?? 0,
+            foulsExtraOpponent: merged.foulsExtraOpponent ?? 0,
+          }),
+          auth,
+        );
+      } else {
+        await db.update(games).set(gameData).where(eq(games.id, gameId));
+      }
       const updated = get().gamesList.map((g) => (g.id === gameId ? { ...g, ...gameData } : g));
       const sorted = sortGamesByRecency(updated);
       set({
@@ -172,7 +258,12 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   deleteGame: async (gameId: number) => {
     set({ isLoading: true, error: null });
     try {
-      await db.delete(games).where(eq(games.id, gameId));
+      const auth = getSyncAuth();
+      if (auth) {
+        await cloudSyncService.deleteGame(gameId, auth);
+      } else {
+        await db.delete(games).where(eq(games.id, gameId));
+      }
       const updated = get().gamesList.filter((g) => g.id !== gameId);
       set({
         gamesList: updated,
@@ -223,8 +314,33 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         .where(eq(playerStats.gameId, statData.gameId));
 
       const match = existing.find((s) => s.playerId === statData.playerId);
+      const auth = getSyncAuth();
 
-      if (match) {
+      if (auth) {
+        await cloudSyncService.upsertPlayerStat(
+          match?.id ?? null,
+          {
+            gameId: dataWithVal.gameId,
+            playerId: dataWithVal.playerId,
+            minutes: dataWithVal.minutes ?? 0,
+            seconds: dataWithVal.seconds ?? 0,
+            t1a: dataWithVal.t1a ?? 0,
+            t1i: dataWithVal.t1i ?? 0,
+            t2a: dataWithVal.t2a ?? 0,
+            t2i: dataWithVal.t2i ?? 0,
+            t3a: dataWithVal.t3a ?? 0,
+            t3i: dataWithVal.t3i ?? 0,
+            oreb: dataWithVal.oreb ?? 0,
+            dreb: dataWithVal.dreb ?? 0,
+            asis: dataWithVal.asis ?? 0,
+            rec: dataWithVal.rec ?? 0,
+            per: dataWithVal.per ?? 0,
+            falt: dataWithVal.falt ?? 0,
+            valuation: dataWithVal.valuation ?? 0,
+          },
+          auth,
+        );
+      } else if (match) {
         await db
           .update(playerStats)
           .set(dataWithVal)
@@ -251,13 +367,38 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         .select()
         .from(playerStats)
         .where(eq(playerStats.gameId, gameId));
+      const auth = getSyncAuth();
 
       for (const stat of statsList) {
         const val = calculatePlayerValuation(stat);
         const dataWithVal = { ...stat, valuation: val };
         const match = existing.find((s) => s.playerId === stat.playerId);
 
-        if (match) {
+        if (auth) {
+          await cloudSyncService.upsertPlayerStat(
+            match?.id ?? null,
+            {
+              gameId: dataWithVal.gameId,
+              playerId: dataWithVal.playerId,
+              minutes: dataWithVal.minutes ?? 0,
+              seconds: dataWithVal.seconds ?? 0,
+              t1a: dataWithVal.t1a ?? 0,
+              t1i: dataWithVal.t1i ?? 0,
+              t2a: dataWithVal.t2a ?? 0,
+              t2i: dataWithVal.t2i ?? 0,
+              t3a: dataWithVal.t3a ?? 0,
+              t3i: dataWithVal.t3i ?? 0,
+              oreb: dataWithVal.oreb ?? 0,
+              dreb: dataWithVal.dreb ?? 0,
+              asis: dataWithVal.asis ?? 0,
+              rec: dataWithVal.rec ?? 0,
+              per: dataWithVal.per ?? 0,
+              falt: dataWithVal.falt ?? 0,
+              valuation: dataWithVal.valuation ?? 0,
+            },
+            auth,
+          );
+        } else if (match) {
           await db
             .update(playerStats)
             .set(dataWithVal)

@@ -36,7 +36,9 @@ public interface PlayerStatsPersistenceMapper {
                 entity.getRec(),
                 entity.getPer(),
                 entity.getFalt(),
-                entity.getValuation()
+                entity.getValuation(),
+                entity.getVersion(),
+                entity.getUpdatedAt()
         );
     }
 

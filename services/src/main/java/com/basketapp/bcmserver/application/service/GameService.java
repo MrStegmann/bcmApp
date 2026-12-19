@@ -9,6 +9,7 @@ import com.basketapp.bcmserver.application.port.in.UpdateGameUseCase;
 import com.basketapp.bcmserver.application.port.out.GameRepositoryPort;
 import com.basketapp.bcmserver.application.port.out.TeamRepositoryPort;
 import com.basketapp.bcmserver.domain.exception.GameNotFoundException;
+import com.basketapp.bcmserver.domain.exception.SyncConflictException;
 import com.basketapp.bcmserver.domain.exception.TeamNotFoundException;
 import com.basketapp.bcmserver.domain.model.Game;
 import com.basketapp.bcmserver.domain.model.GameStatus;
@@ -96,6 +97,10 @@ public class GameService implements CreateGameUseCase, GetGameUseCase, UpdateGam
     public Game updateGame(UpdateGameCommand command) {
         Game game = gameRepository.findById(command.id())
                 .orElseThrow(() -> new GameNotFoundException(command.id()));
+
+        if (command.expectedVersion() != null && !command.expectedVersion().equals(game.getVersion())) {
+            throw new SyncConflictException("game", game.getId(), command.expectedVersion(), game.getVersion());
+        }
 
         if (!teamRepository.existsById(command.teamId())) {
             throw new TeamNotFoundException(command.teamId());

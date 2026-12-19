@@ -9,6 +9,18 @@ public record UpdatePlayerCommand(
         String firstName,
         String lastName,
         String number,
-        String jerseyName
-) {}
+        String jerseyName,
+        Long expectedVersion
+) {
+    public UpdatePlayerCommand(
+            Long id,
+            Long teamId,
+            String firstName,
+            String lastName,
+            String number,
+            String jerseyName
+    ) {
+        this(id, teamId, firstName, lastName, number, jerseyName, null);
+    }
+}
 

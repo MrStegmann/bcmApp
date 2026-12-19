@@ -7,6 +7,7 @@ import com.basketapp.bcmserver.application.port.in.GetTeamUseCase;
 import com.basketapp.bcmserver.application.port.in.UpdateTeamCommand;
 import com.basketapp.bcmserver.application.port.in.UpdateTeamUseCase;
 import com.basketapp.bcmserver.application.port.out.TeamRepositoryPort;
+import com.basketapp.bcmserver.domain.exception.SyncConflictException;
 import com.basketapp.bcmserver.domain.exception.TeamNotFoundException;
 import com.basketapp.bcmserver.domain.model.Team;
 import org.springframework.stereotype.Service;
@@ -50,6 +51,9 @@ public class TeamService implements CreateTeamUseCase, GetTeamUseCase, UpdateTea
     public Team updateTeam(UpdateTeamCommand command) {
         Team team = teamRepository.findById(command.id())
                 .orElseThrow(() -> new TeamNotFoundException(command.id()));
+        if (command.expectedVersion() != null && !command.expectedVersion().equals(team.getVersion())) {
+            throw new SyncConflictException("team", team.getId(), command.expectedVersion(), team.getVersion());
+        }
         team.update(command.name(), command.category());
         return teamRepository.save(team);
     }

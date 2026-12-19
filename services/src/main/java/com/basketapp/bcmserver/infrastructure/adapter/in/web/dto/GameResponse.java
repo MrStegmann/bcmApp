@@ -12,6 +12,8 @@ public record GameResponse(
         @JsonProperty("date") String date,
         @JsonProperty("status") String status,
         @JsonProperty("created_at") Instant createdAt,
+        @JsonProperty("updated_at") Instant updatedAt,
+        @JsonProperty("version") Long version,
 
         @JsonProperty("result_c1") int resultC1,
         @JsonProperty("result_c2") int resultC2,
@@ -34,5 +36,41 @@ public record GameResponse(
         @JsonProperty("fouls_c3_opponent") int foulsC3Opponent,
         @JsonProperty("fouls_c4_opponent") int foulsC4Opponent,
         @JsonProperty("fouls_extra_opponent") int foulsExtraOpponent
-) {}
+) {
+    public GameResponse(
+            Long id,
+            Long teamId,
+            String opponent,
+            String round,
+            String date,
+            String status,
+            Instant createdAt,
+            int resultC1,
+            int resultC2,
+            int resultC3,
+            int resultC4,
+            int resultExtra,
+            int resultC1Opponent,
+            int resultC2Opponent,
+            int resultC3Opponent,
+            int resultC4Opponent,
+            int resultExtraOpponent,
+            int foulsC1,
+            int foulsC2,
+            int foulsC3,
+            int foulsC4,
+            int foulsExtra,
+            int foulsC1Opponent,
+            int foulsC2Opponent,
+            int foulsC3Opponent,
+            int foulsC4Opponent,
+            int foulsExtraOpponent
+    ) {
+        this(id, teamId, opponent, round, date, status, createdAt, createdAt, 1L,
+                resultC1, resultC2, resultC3, resultC4, resultExtra,
+                resultC1Opponent, resultC2Opponent, resultC3Opponent, resultC4Opponent, resultExtraOpponent,
+                foulsC1, foulsC2, foulsC3, foulsC4, foulsExtra,
+                foulsC1Opponent, foulsC2Opponent, foulsC3Opponent, foulsC4Opponent, foulsExtraOpponent);
+    }
+}
 

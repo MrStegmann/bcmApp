@@ -28,6 +28,16 @@ public record PlayerResponse(
         String jerseyName,
 
         @Schema(description = "UTC timestamp when the record was created", example = "2026-10-31T12:00:00Z")
-        Instant createdAt
-) {}
+        Instant createdAt,
+
+        @Schema(description = "UTC timestamp when the record was last updated", example = "2026-12-19T17:05:00Z")
+        Instant updatedAt,
+
+        @Schema(description = "Monotonic optimistic concurrency version", example = "1")
+        Long version
+) {
+    public PlayerResponse(Long id, Long teamId, String firstName, String lastName, String number, String jerseyName, Instant createdAt) {
+        this(id, teamId, firstName, lastName, number, jerseyName, createdAt, createdAt, 1L);
+    }
+}
 

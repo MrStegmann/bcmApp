@@ -19,9 +19,14 @@ public interface PlayerStatsWebMapper {
     CreatePlayerStatsCommand toCommand(CreatePlayerStatsRequest request);
 
     default UpdatePlayerStatsCommand toCommand(Long id, UpdatePlayerStatsRequest request) {
+        return toCommand(id, request, null);
+    }
+
+    default UpdatePlayerStatsCommand toCommand(Long id, UpdatePlayerStatsRequest request, Long expectedVersion) {
         if (request == null) {
             return new UpdatePlayerStatsCommand(id, null, null, null, null, null,
-                    null, null, null, null, null, null, null, null, null, null, null, null);
+                    null, null, null, null, null, null, null, null, null, null, null, null,
+                    expectedVersion);
         }
         return new UpdatePlayerStatsCommand(
                 id,
@@ -41,7 +46,8 @@ public interface PlayerStatsWebMapper {
                 request.rec(),
                 request.per(),
                 request.falt(),
-                request.valuation()
+                request.valuation(),
+                expectedVersion
         );
     }
 
