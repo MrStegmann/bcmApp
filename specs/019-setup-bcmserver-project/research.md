@@ -112,7 +112,7 @@ Provide `.env.example` in the project root documenting required variables:
 ## 5. Local Infrastructure Orchestration (Docker Compose)
 
 ### Decision
-Provide `docker-compose.yml` in the project root defining a `postgres` service matching the PostgreSQL requirements:
+Provide `docker-compose.yml` in the monorepo root defining a `postgres` service matching the PostgreSQL requirements:
 - Image: `postgres:16-alpine`
 - Environment variables: `POSTGRES_DB=bcm_db`, `POSTGRES_USER=postgres`, `POSTGRES_PASSWORD=postgres`
 - Port binding: `5432:5432`

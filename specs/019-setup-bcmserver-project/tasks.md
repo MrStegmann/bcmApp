@@ -18,7 +18,7 @@
 - [X] T001 Initialize Maven build configuration with Java 21 and Spring Boot 3.4.x dependencies in pom.xml
 - [X] T002 [P] Configure Maven Wrapper scripts in mvnw, mvnw.cmd, and .mvn/wrapper/maven-wrapper.properties
 - [X] T003 [P] Create Hexagonal Architecture directory layout per implementation plan across src/main/java/com/basketapp/bcmserver/
-- [X] T004 [P] Create local PostgreSQL 16 container service configuration with healthcheck in docker-compose.yml
+- [X] T004 [P] Create local PostgreSQL 16 container service configuration with healthcheck in docker-compose.yml (monorepo root)
 - [X] T005 [P] Configure repository version control ignore rules for build artifacts and local secrets in .gitignore
 
 ---
@@ -159,7 +159,7 @@ flowchart TD
 # Parallel setup execution:
 Task: "Configure Maven Wrapper scripts in mvnw, mvnw.cmd, and .mvn/wrapper/maven-wrapper.properties" (T002)
 Task: "Create Hexagonal Architecture directory layout per implementation plan across src/main/java/com/basketapp/bcmserver/" (T003)
-Task: "Create local PostgreSQL 16 container service configuration with healthcheck in docker-compose.yml" (T004)
+Task: "Create local PostgreSQL 16 container service configuration with healthcheck in docker-compose.yml (monorepo root)" (T004)
 Task: "Configure repository version control ignore rules for build artifacts and local secrets in .gitignore" (T005)
 ```
 
@@ -188,7 +188,7 @@ Task: "Create environment variables template file per environment-contract.md in
 2. Complete Phase 2: Foundational (`T006`-`T011`).
 3. Complete Phase 3: User Story 1 (`T012`-`T017`).
 4. **STOP and VALIDATE**:
-   - Start local PostgreSQL: `docker compose up -d`
+   - Start local PostgreSQL from the monorepo root: `docker compose up -d`
    - Run server: `./mvnw spring-boot:run`
    - Verify health endpoint: `curl http://localhost:8080/actuator/health`
    - Verify passive DDL mode: no tables generated in PostgreSQL.

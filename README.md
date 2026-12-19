@@ -8,9 +8,10 @@ Repositorio unificado de BCMApp que integra la aplicación móvil, el backend y 
 .
 ├── app/        # App móvil (React Native / Expo) — antes bcmApp
 ├── services/   # Backend API (Java 21 / Spring Boot / Maven) — antes bcmServer
-├── uis/        # Futuro backoffice web — antes bcmWeb
-├── .github/    # Workflows de CI con filtrado por rutas
-└── .vscode/    # Configuración compartida y exclusiones del editor
+├── uis/                # Futuro backoffice web — antes bcmWeb
+├── .github/            # Workflows de CI con filtrado por rutas
+├── .vscode/            # Configuración compartida y exclusiones del editor
+└── docker-compose.yml  # Infraestructura local compartida (PostgreSQL 16)
 ```
 
 ## Comandos rápidos
@@ -27,6 +28,13 @@ Desde la raíz del monorepo:
   - `npm run services:compile` (o `cd services && .\mvnw.cmd compile` en Windows)
   - `npm run services:test` (o `cd services && .\mvnw.cmd test` en Windows)
   - `npm run services:verify`
+- **Infraestructura local (`docker-compose.yml`)**
+  - `npm run docker:up` (o `docker compose up -d`) — levanta PostgreSQL 16 (`bcm-postgres`)
+  - `npm run docker:ps` (o `docker compose ps`) — estado y healthcheck
+  - `npm run docker:logs` (o `docker compose logs -f postgres`) — logs del contenedor
+  - `npm run docker:down` (o `docker compose down`) — detiene los servicios (conserva el volumen `bcm_postgres_data`)
+
+  Por defecto lee `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` y `DB_PORT` si están definidos en el entorno o en un `--env-file` (por ejemplo `docker compose --env-file services/.env up -d`), y si no usa los valores locales por defecto (`bcm_db`, `postgres`, `postgres`, `5432`).
 
 ## Variables de entorno
 

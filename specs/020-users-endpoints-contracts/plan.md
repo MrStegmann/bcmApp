@@ -67,7 +67,7 @@ A primary focus is the implementation of comprehensive, RFC 7807-compliant error
 | **III. Data Persistence, Schema Evolution & Caching** | PostgreSQL transactional store; Flyway versioned migrations; `ddl-auto: none`. | **PASS** | Flyway migrations manage `users` table (`V1__create_users_table.sql` and `V2__add_user_status.sql` or integrated column with default `'ACTIVE'`); `ddl-auto: none` preserved; JPA entities restricted to persistence adapter. |
 | **IV. Stateless Security & JWT Authentication** | Stateless JWT bearer tokens; BCrypt hashing; externalized secrets; no server sessions. | **PASS** | `SessionCreationPolicy.STATELESS` configured; JJWT 0.12.6 with `JWT_SECRET`; `BCryptPasswordEncoder(12)` used; self-service ID ownership checks prevent unauthorized mutations; generic 401 prevents enumeration. |
 | **V. Automated Testing & Quality Verification** | Unit, slice, and integration tests across layers. | **PASS** | Unit tests for domain/use cases (no Spring context); `@WebMvcTest` for controller boundaries and error handlers; `@DataJpaTest` and security tests for authorization and rate-limiting. |
-| **Local Reproducibility Gate** | Dev environment startable with `docker compose up -d`. | **PASS** | PostgreSQL 16 container provided via root `docker-compose.yml`. |
+| **Local Reproducibility Gate** | Dev environment startable with `docker compose up -d`. | **PASS** | PostgreSQL 16 container provided via monorepo root `docker-compose.yml`. |
 
 ## Project Structure
 

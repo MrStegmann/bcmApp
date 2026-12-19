@@ -34,7 +34,7 @@ When sending a `POST` request to `http://localhost:8080/api/v1/auth/login` via P
 
 ## Suspected Code Paths
 
-- `docker-compose.yml:1-24` — Defines only the `postgres` container service on port 5432; the Spring Boot application container is not configured in Docker Compose.
+- `docker-compose.yml:1-24` (monorepo root) — Defines only the `postgres` container service on port 5432; the Spring Boot application container is not configured in Docker Compose.
 - `specs/002-users-endpoints-contracts/quickstart.md:27-39` — Specifies that running the application requires executing `.\mvnw.cmd spring-boot:run` (Windows) or `./mvnw spring-boot:run` (Linux/macOS) in addition to starting PostgreSQL.
 - `src/main/resources/application.yml:1-2` — Configures the HTTP server port to `${SERVER_PORT:8080}`.
 
@@ -46,12 +46,13 @@ The Spring Boot application server is not currently running. Running `docker com
 
 **Preferred**: Start the backend Spring Boot application:
 
-1. Confirm PostgreSQL is running:
+1. Confirm PostgreSQL is running (from the monorepo root):
    ```powershell
    docker compose up -d postgres
    ```
-2. Start the Spring Boot server in a terminal:
+2. Start the Spring Boot server in a terminal (from `services/`):
    ```powershell
+   cd services
    .\mvnw.cmd spring-boot:run
    ```
 3. Verify that the application is running and healthy:

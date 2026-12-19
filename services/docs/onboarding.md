@@ -40,6 +40,7 @@ Copy-Item .env.example .env
 ```
 
 ### Step 3: Start Local Database
+From the **monorepo root** (where `docker-compose.yml` is located):
 ```bash
 docker compose up -d
 ```

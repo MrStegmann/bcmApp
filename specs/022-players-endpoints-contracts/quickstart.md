@@ -10,13 +10,13 @@ This guide provides runnable scenarios to validate the `players` CRUD endpoints 
 
 ## Prerequisites
 
-1. **PostgreSQL & Redis running**:
+1. **PostgreSQL & Redis running** (from the monorepo root):
    ```bash
    docker compose up -d
    ```
-2. **bcmServer Application running**:
+2. **bcmServer Application running** (from `services/`):
    ```bash
-   ./mvnw spring-boot:run
+   cd services && ./mvnw spring-boot:run
    ```
    (Server listens on default port `8080`)
 3. **CLI Tools**: `curl` and `jq` installed for running commands and inspecting JSON.

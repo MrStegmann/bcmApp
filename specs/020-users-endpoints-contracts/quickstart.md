@@ -8,7 +8,7 @@
 ## 1. Prerequisites
 
 1. **Java 21**: Verify with `java -version`.
-2. **PostgreSQL 16**: Running via Docker Compose or locally:
+2. **PostgreSQL 16**: Running via Docker Compose from the monorepo root or locally:
    ```bash
    docker compose up -d postgres
    ```
